@@ -1,11 +1,11 @@
-function ArtworkList({ artworks }) {
+function ArtworkList({ artworks, totalArtworks }) {
   return (
     <div className="artwork-list">
 
       <h2>Explore Artworks</h2>
 
       <p className="results-count">
-        Showing {artworks.length} artworks
+        Showing {artworks.length} of {totalArtworks} artworks
       </p>
 
       {artworks.length === 0 ? (

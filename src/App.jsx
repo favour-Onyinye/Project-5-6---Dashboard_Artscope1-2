@@ -89,32 +89,55 @@ function App() {
   }, [])
 
   // Extract unique artwork categories
+  // Extract unique artwork categories
   const categories = [
-    ...new Set(artworks.map((artwork) => artwork.category))
-  ]
+    ...new Set(
+      artworks
+        .map((artwork) => artwork.category)
+        .filter((category) => category !== "Unknown")
+    )
+  ].sort()
 
   // Calculate dashboard statistics
+
+  // Statistic 1: Total artworks loaded
   const totalArtworks = artworks.length
 
+  // Statistic 2: Number of unique identified artists
   const uniqueArtists = new Set(
-    artworks.map((artwork) => artwork.artist)
+    artworks
+      .map((artwork) => artwork.artist)
+      .filter((artist) => artist !== "Unknown Artist")
   ).size
 
-  const totalCategories = categories.length
+  // Statistic 3: Number of artwork categories
+    const totalCategories = categories.length
+    // Filter artworks using search and category
+    // Normalize search input
+    const normalizedSearch = searchQuery.trim().toLowerCase()
 
-  // Filter artworks using search and category
-  const filteredArtworks = artworks.filter((artwork) => {
+    // Filter artworks based on user input
+    const filteredArtworks = artworks.filter((artwork) => {
 
+    // Check artwork title
     const matchesSearch = artwork.title
       .toLowerCase()
-      .includes(searchQuery.toLowerCase())
+      .includes(normalizedSearch)
 
+    // Check artwork category
     const matchesCategory =
       selectedCategory === 'All' ||
       artwork.category === selectedCategory
 
+    // Artwork must match both conditions
     return matchesSearch && matchesCategory
   })
+
+  // Reset all search and filter selections
+  const resetFilters = () => {
+    setSearchQuery('')
+    setSelectedCategory('All')
+  }
 
   return (
     <div className="app">
@@ -169,6 +192,14 @@ function App() {
             categories={categories}
           />
 
+          <button
+            type="button"
+            className="reset-button"
+            onClick={resetFilters}
+          >
+            Reset Filters
+          </button>
+
         </div>
 
         {/* Loading and Error Messages */}
@@ -188,7 +219,10 @@ function App() {
         {/* Display Artwork List */}
 
         {!loading && !error && (
-          <ArtworkList artworks={filteredArtworks} />
+          <ArtworkList
+          artworks={filteredArtworks}
+          totalArtworks={totalArtworks}
+        />
         )}
 
       </main>
