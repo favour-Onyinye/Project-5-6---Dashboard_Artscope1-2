@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
+// Import API URL
+import { ARTWORK_API_URL } from './api/artworkApi.js'
+
+// Import React components
 import Header from './components/Header.jsx'
 import StatCard from './components/StatCard.jsx'
 import SearchBar from './components/SearchBar.jsx'
@@ -9,92 +13,97 @@ import ArtworkList from './components/ArtworkList.jsx'
 
 function App() {
 
-  // Temporary sample artwork data
-  const sampleArtworks = [
-    {
-      id: 1,
-      title: "The Great Wave off Kanagawa",
-      artist: "Katsushika Hokusai",
-      category: "Print"
-    },
-    {
-      id: 2,
-      title: "A Sunday on La Grande Jatte",
-      artist: "Georges Seurat",
-      category: "Painting"
-    },
-    {
-      id: 3,
-      title: "Nighthawks",
-      artist: "Edward Hopper",
-      category: "Painting"
-    },
-    {
-      id: 4,
-      title: "The Thinker",
-      artist: "Auguste Rodin",
-      category: "Sculpture"
-    },
-    {
-      id: 5,
-      title: "American Gothic",
-      artist: "Grant Wood",
-      category: "Painting"
-    },
-    {
-      id: 6,
-      title: "Water Lilies",
-      artist: "Claude Monet",
-      category: "Painting"
-    },
-    {
-      id: 7,
-      title: "The Old Guitarist",
-      artist: "Pablo Picasso",
-      category: "Painting"
-    },
-    {
-      id: 8,
-      title: "Sky Above Clouds IV",
-      artist: "Georgia O'Keeffe",
-      category: "Painting"
-    },
-    {
-      id: 9,
-      title: "The Basket of Apples",
-      artist: "Paul Cézanne",
-      category: "Painting"
-    },
-    {
-      id: 10,
-      title: "The Bedroom",
-      artist: "Vincent van Gogh",
-      category: "Painting"
-    }
-  ]
+  // Store artworks retrieved from the API
+  const [artworks, setArtworks] = useState([])
 
-  // State for search bar
+  // Store search input
   const [searchQuery, setSearchQuery] = useState('')
 
-  // State for category filter
+  // Store selected category
   const [selectedCategory, setSelectedCategory] = useState('All')
 
-  // Extract unique categories
+  // Track API loading status
+  const [loading, setLoading] = useState(true)
+
+  // Track API errors
+  const [error, setError] = useState(null)
+
+  // Fetch artwork data when the component mounts
+  useEffect(() => {
+
+    const controller = new AbortController()
+
+    async function fetchArtworks() {
+
+      try {
+        setLoading(true)
+        setError(null)
+
+        // Send request to the API
+        const response = await fetch(ARTWORK_API_URL, {
+          signal: controller.signal
+        })
+
+        // Check whether request succeeded
+        if (!response.ok) {
+          throw new Error("Failed to fetch artworks")
+        }
+
+        // Convert JSON response into JavaScript data
+        const data = await response.json()
+
+        // Transform API data into our preferred structure
+        const formattedArtworks = data.data.map((artwork) => ({
+          id: artwork.id,
+          title: artwork.title || "Untitled",
+          artist: artwork.artist_title || "Unknown Artist",
+          category: artwork.artwork_type_title || "Unknown",
+          date: artwork.date_display || "Unknown Date",
+          imageId: artwork.image_id
+        }))
+
+        // Save artwork data in React state
+        setArtworks(formattedArtworks)
+
+      } catch (err) {
+
+        if (err.name !== 'AbortError') {
+          console.error("Error fetching artworks:", err)
+          setError("Unable to load artworks. Please try again.")
+        }
+
+      } finally {
+
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchArtworks()
+
+    return () => {
+      controller.abort()
+    }
+
+  }, [])
+
+  // Extract unique artwork categories
   const categories = [
-    ...new Set(sampleArtworks.map((artwork) => artwork.category))
+    ...new Set(artworks.map((artwork) => artwork.category))
   ]
 
-  // Calculate summary statistics
-  const totalArtworks = sampleArtworks.length
+  // Calculate dashboard statistics
+  const totalArtworks = artworks.length
 
   const uniqueArtists = new Set(
-    sampleArtworks.map((artwork) => artwork.artist)
+    artworks.map((artwork) => artwork.artist)
   ).size
 
   const totalCategories = categories.length
 
-  // Filter artworks based on search and selected category
-  const filteredArtworks = sampleArtworks.filter((artwork) => {
+  // Filter artworks using search and category
+  const filteredArtworks = artworks.filter((artwork) => {
 
     const matchesSearch = artwork.title
       .toLowerCase()
@@ -124,7 +133,10 @@ function App() {
           </p>
         </div>
 
+        {/* Dashboard Statistics */}
+
         <div className="stats-container">
+
           <StatCard
             title="Total Artworks"
             value={totalArtworks}
@@ -139,9 +151,13 @@ function App() {
             title="Artwork Categories"
             value={totalCategories}
           />
+
         </div>
 
+        {/* Search and Filter Controls */}
+
         <div className="controls-container">
+
           <SearchBar
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -152,11 +168,31 @@ function App() {
             setSelectedCategory={setSelectedCategory}
             categories={categories}
           />
+
         </div>
 
-        <ArtworkList artworks={filteredArtworks} />
+        {/* Loading and Error Messages */}
+
+        {loading && (
+          <p className="status-message">
+            Loading artworks...
+          </p>
+        )}
+
+        {error && (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        )}
+
+        {/* Display Artwork List */}
+
+        {!loading && !error && (
+          <ArtworkList artworks={filteredArtworks} />
+        )}
 
       </main>
+
     </div>
   )
 }
