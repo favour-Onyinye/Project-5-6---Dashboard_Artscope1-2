@@ -8,7 +8,8 @@ const FIELDS = [
   "artist_title",
   "date_display",
   "artwork_type_title",
-  "image_id"
+  "image_id",
+  "is_public_domain"
 ]
 
 export const ARTWORK_API_URL =

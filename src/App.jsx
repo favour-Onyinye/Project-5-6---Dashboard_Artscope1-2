@@ -53,14 +53,28 @@ function App() {
         const data = await response.json()
 
         // Transform API data into our preferred structure
-        const formattedArtworks = data.data.map((artwork) => ({
-          id: artwork.id,
-          title: artwork.title || "Untitled",
-          artist: artwork.artist_title || "Unknown Artist",
-          category: artwork.artwork_type_title || "Unknown",
-          date: artwork.date_display || "Unknown Date",
-          imageId: artwork.image_id
-        }))
+        // Get the museum's image service URL
+        const iiifBaseUrl = data.config?.iiif_url
+
+        // Transform API data
+        const formattedArtworks = data.data.map((artwork) => {
+
+          const imageUrl =
+            artwork.is_public_domain &&
+            artwork.image_id &&
+            iiifBaseUrl
+              ? `${iiifBaseUrl}/${artwork.image_id}/full/200,/0/default.jpg`
+              : null
+
+          return {
+            id: artwork.id,
+            title: artwork.title || "Untitled",
+            artist: artwork.artist_title || "Unknown Artist",
+            category: artwork.artwork_type_title || "Unknown",
+            date: artwork.date_display || "Unknown Date",
+            imageUrl: imageUrl
+          }
+        })
 
         // Save artwork data in React state
         setArtworks(formattedArtworks)
@@ -116,20 +130,16 @@ function App() {
     // Normalize search input
     const normalizedSearch = searchQuery.trim().toLowerCase()
 
-    // Filter artworks based on user input
-    const filteredArtworks = artworks.filter((artwork) => {
+  const filteredArtworks = artworks.filter((artwork) => {
 
-    // Check artwork title
     const matchesSearch = artwork.title
       .toLowerCase()
       .includes(normalizedSearch)
 
-    // Check artwork category
     const matchesCategory =
       selectedCategory === 'All' ||
       artwork.category === selectedCategory
 
-    // Artwork must match both conditions
     return matchesSearch && matchesCategory
   })
 

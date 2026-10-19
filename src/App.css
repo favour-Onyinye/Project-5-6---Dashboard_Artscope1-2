@@ -124,11 +124,13 @@
   margin-bottom: 25px;
 }
 
+/* Artwork Row */
+
 .artwork-row {
   display: grid;
-  grid-template-columns: 2fr 1.5fr 1fr 1fr;
+  grid-template-columns: 100px 2fr 1.5fr 1fr 1fr;
   gap: 20px;
-  padding: 15px;
+  padding: 20px 15px;
   border-bottom: 1px solid #e7e5e4;
   align-items: center;
 }
@@ -213,9 +215,92 @@
 
 /* Responsive Reset Button */
 
+/* Artwork List Responsive Design */
+
 @media (max-width: 768px) {
-  .reset-button {
-    width: 100%;
-    align-self: stretch;
+
+  .artwork-list {
+    padding: 15px;
   }
+
+  .artwork-heading {
+    display: none;
+  }
+
+  .artwork-row {
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 20px 10px;
+  }
+
+  .artwork-image-container {
+    grid-row: 1 / span 4;
+  }
+
+  .artwork-row span {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .artwork-title {
+    font-size: 16px;
+  }
+
+}
+
+/* Artwork Image Container */
+
+.artwork-image-container {
+  width: 90px;
+  height: 90px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #f5f5f4;
+}
+
+/* Artwork Image */
+
+.artwork-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Missing Image */
+
+.no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #e7e5e4;
+  color: #78716c;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Artwork Title */
+
+.artwork-title {
+  font-weight: 600;
+  color: #292524;
+  line-height: 1.5;
+}
+
+/* Artwork Row Hover Effect */
+
+.artwork-row:not(.artwork-heading):hover {
+  background-color: #fafaf9;
+}
+
+/* No Results Message */
+
+.no-results {
+  padding: 30px;
+  text-align: center;
+  color: #78716c;
+  font-size: 16px;
 }
