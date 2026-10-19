@@ -280,6 +280,18 @@
   color: #78716c;
   font-size: 12px;
   text-align: center;
+  padding: 8px;
+}
+
+/* Artwork Row */
+
+.artwork-row {
+  display: grid;
+  grid-template-columns: 100px 2fr 1.5fr 1fr 1fr;
+  gap: 20px;
+  padding: 20px 15px;
+  border-bottom: 1px solid #e7e5e4;
+  align-items: center;
 }
 
 /* Artwork Title */

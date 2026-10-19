@@ -1,7 +1,6 @@
-// Art Institute of Chicago API
+const BASE_URL = "https://api.artic.edu/api/v1/artworks/search"
 
-const BASE_URL = "https://api.artic.edu/api/v1/artworks"
-
+// Fields we want from the museum API
 const FIELDS = [
   "id",
   "title",
@@ -12,5 +11,13 @@ const FIELDS = [
   "is_public_domain"
 ]
 
-export const ARTWORK_API_URL =
-  `${BASE_URL}?limit=20&fields=${FIELDS.join(",")}`
+// Configure our API request
+const params = new URLSearchParams({
+  "query[term][is_public_domain]": "true",
+  limit: "50",
+  fields: FIELDS.join(",")
+})
+
+// Export our completed API URL
+export const ARTWORK_API_URL = `${BASE_URL}?${params.toString()}`
+

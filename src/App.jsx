@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react'
 import './App.css'
 
@@ -39,12 +40,12 @@ function App() {
         setLoading(true)
         setError(null)
 
-        // Send request to the API
+        // Send request to the museum API
         const response = await fetch(ARTWORK_API_URL, {
           signal: controller.signal
         })
 
-        // Check whether request succeeded
+        // Check if the request succeeded
         if (!response.ok) {
           throw new Error("Failed to fetch artworks")
         }
@@ -52,13 +53,27 @@ function App() {
         // Convert JSON response into JavaScript data
         const data = await response.json()
 
-        // Transform API data into our preferred structure
+        // Make sure the API returned an array
+        if (!Array.isArray(data.data)) {
+          throw new Error("Invalid artwork data received")
+        }
+
         // Get the museum's image service URL
         const iiifBaseUrl = data.config?.iiif_url
 
-        // Transform API data
-        const formattedArtworks = data.data.map((artwork) => {
+        // Prioritize artworks that have images
+        const sortedArtworks = [...data.data].sort((a, b) => {
+          return Number(Boolean(b.image_id)) -
+                 Number(Boolean(a.image_id))
+        })
 
+        // Select up to 20 artworks
+        const selectedArtworks = sortedArtworks.slice(0, 20)
+
+        // Transform the API data
+        const formattedArtworks = selectedArtworks.map((artwork) => {
+
+          // Construct image URL when available
           const imageUrl =
             artwork.is_public_domain &&
             artwork.image_id &&
@@ -81,6 +96,7 @@ function App() {
 
       } catch (err) {
 
+        // Ignore intentionally canceled requests
         if (err.name !== 'AbortError') {
           console.error("Error fetching artworks:", err)
           setError("Unable to load artworks. Please try again.")
@@ -96,13 +112,13 @@ function App() {
 
     fetchArtworks()
 
+    // Cleanup function
     return () => {
       controller.abort()
     }
 
   }, [])
 
-  // Extract unique artwork categories
   // Extract unique artwork categories
   const categories = [
     ...new Set(
@@ -112,34 +128,36 @@ function App() {
     )
   ].sort()
 
-  // Calculate dashboard statistics
-
-  // Statistic 1: Total artworks loaded
+  // STATISTIC 1: Total artworks loaded
   const totalArtworks = artworks.length
 
-  // Statistic 2: Number of unique identified artists
+  // STATISTIC 2: Number of unique identified artists
   const uniqueArtists = new Set(
     artworks
       .map((artwork) => artwork.artist)
       .filter((artist) => artist !== "Unknown Artist")
   ).size
 
-  // Statistic 3: Number of artwork categories
-    const totalCategories = categories.length
-    // Filter artworks using search and category
-    // Normalize search input
-    const normalizedSearch = searchQuery.trim().toLowerCase()
+  // STATISTIC 3: Number of artwork categories
+  const totalCategories = categories.length
 
+  // Normalize search input
+  const normalizedSearch = searchQuery.trim().toLowerCase()
+
+  // Filter artworks using search and category
   const filteredArtworks = artworks.filter((artwork) => {
 
+    // Check artwork title
     const matchesSearch = artwork.title
       .toLowerCase()
       .includes(normalizedSearch)
 
+    // Check artwork category
     const matchesCategory =
       selectedCategory === 'All' ||
       artwork.category === selectedCategory
 
+    // Artwork must match both conditions
     return matchesSearch && matchesCategory
   })
 
@@ -152,11 +170,14 @@ function App() {
   return (
     <div className="app">
 
+      {/* Header */}
       <Header />
 
       <main className="dashboard">
 
+        {/* Dashboard Introduction */}
         <div className="dashboard-intro">
+
           <h2>Art Collection Dashboard</h2>
 
           <p>
@@ -164,10 +185,10 @@ function App() {
             and uncover interesting insights
             from museum collections.
           </p>
+
         </div>
 
         {/* Dashboard Statistics */}
-
         <div className="stats-container">
 
           <StatCard
@@ -188,7 +209,6 @@ function App() {
         </div>
 
         {/* Search and Filter Controls */}
-
         <div className="controls-container">
 
           <SearchBar
@@ -212,14 +232,14 @@ function App() {
 
         </div>
 
-        {/* Loading and Error Messages */}
-
+        {/* Loading Message */}
         {loading && (
           <p className="status-message">
             Loading artworks...
           </p>
         )}
 
+        {/* Error Message */}
         {error && (
           <p className="error-message" role="alert">
             {error}
@@ -227,12 +247,11 @@ function App() {
         )}
 
         {/* Display Artwork List */}
-
         {!loading && !error && (
           <ArtworkList
-          artworks={filteredArtworks}
-          totalArtworks={totalArtworks}
-        />
+            artworks={filteredArtworks}
+            totalArtworks={totalArtworks}
+          />
         )}
 
       </main>
