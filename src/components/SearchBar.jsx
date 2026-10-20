@@ -1,4 +1,5 @@
 
+
 function SearchBar({ searchQuery, setSearchQuery }) {
 
   // Clear only the search input
@@ -9,6 +10,7 @@ function SearchBar({ searchQuery, setSearchQuery }) {
   return (
     <div className="search-container">
 
+      {/* Search label */}
       <label htmlFor="artwork-search">
         Search Artworks
       </label>
@@ -16,11 +18,14 @@ function SearchBar({ searchQuery, setSearchQuery }) {
       <div className="search-input-wrapper">
 
         {/* Search icon */}
-        <span className="search-icon" aria-hidden="true">
+        <span
+          className="search-icon"
+          aria-hidden="true"
+        >
           🔍
         </span>
 
-        {/* Search input */}
+        {/* Controlled search input */}
         <input
           id="artwork-search"
           type="search"
@@ -32,7 +37,7 @@ function SearchBar({ searchQuery, setSearchQuery }) {
           autoComplete="off"
         />
 
-        {/* Clear search button */}
+        {/* Clear button */}
         {searchQuery.length > 0 && (
           <button
             type="button"
@@ -51,3 +56,4 @@ function SearchBar({ searchQuery, setSearchQuery }) {
 }
 
 export default SearchBar
+

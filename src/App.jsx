@@ -1,4 +1,5 @@
 
+
 import { useState, useEffect } from 'react'
 import './App.css'
 
@@ -13,69 +14,64 @@ import FilterBar from './components/FilterBar.jsx'
 import ArtworkList from './components/ArtworkList.jsx'
 
 function App() {
-
   // Store artworks retrieved from the API
   const [artworks, setArtworks] = useState([])
 
-  // Store search input
+  // Store user search input
   const [searchQuery, setSearchQuery] = useState('')
 
   // Store selected category
   const [selectedCategory, setSelectedCategory] = useState('All')
 
-  // Track API loading status
+  // Track API loading and errors
   const [loading, setLoading] = useState(true)
-
-  // Track API errors
   const [error, setError] = useState(null)
 
-  // Fetch artwork data when the component mounts
+  // STEP 6: Fetch artwork data
   useEffect(() => {
-
     const controller = new AbortController()
 
     async function fetchArtworks() {
-
       try {
         setLoading(true)
         setError(null)
 
-        // Send request to the museum API
         const response = await fetch(ARTWORK_API_URL, {
           signal: controller.signal
         })
 
-        // Check if the request succeeded
         if (!response.ok) {
-          throw new Error("Failed to fetch artworks")
+          throw new Error('Failed to fetch artworks')
         }
 
-        // Convert JSON response into JavaScript data
         const data = await response.json()
-        console.log("API records available:", data.pagination?.total)
-        console.log("API records returned:", data.data?.length)
 
-        // Make sure the API returned an array
+        // Validate API response
         if (!Array.isArray(data.data)) {
-          throw new Error("Invalid artwork data received")
+          throw new Error('Invalid artwork data received')
         }
 
-        // Get the museum's image service URL
+        // Get museum image service URL
         const iiifBaseUrl = data.config?.iiif_url
 
-        // Prioritize artworks that have images
+        // Select public-domain artworks with image IDs first
         const sortedArtworks = [...data.data].sort((a, b) => {
-          return Number(Boolean(b.image_id)) -
-                 Number(Boolean(a.image_id))
+          const aHasImage = Boolean(
+            a.is_public_domain && a.image_id
+          )
+
+          const bHasImage = Boolean(
+            b.is_public_domain && b.image_id
+          )
+
+          return Number(bHasImage) - Number(aHasImage)
         })
 
         // Select up to 20 artworks
         const selectedArtworks = sortedArtworks.slice(0, 20)
 
-        // Transform the API data
+        // Transform API records for React components
         const formattedArtworks = selectedArtworks.map((artwork) => {
-
-          // Construct image URL when available
           const imageUrl =
             artwork.is_public_domain &&
             artwork.image_id &&
@@ -85,32 +81,24 @@ function App() {
 
           return {
             id: artwork.id,
-            title: artwork.title || "Untitled",
-            artist: artwork.artist_title || "Unknown Artist",
-            category: artwork.artwork_type_title || "Unknown",
-            date: artwork.date_display || "Unknown Date",
-            imageUrl: imageUrl
+            title: artwork.title || 'Untitled',
+            artist: artwork.artist_title || 'Unknown Artist',
+            category: artwork.artwork_type_title || 'Unknown',
+            date: artwork.date_display || 'Unknown Date',
+            imageUrl
           }
         })
 
-        // Save artwork data in React state
-        setArtworks(formattedArtworks)
-        console.log("Artworks selected for ArtScope:", formattedArtworks.length)
-        console.log(
-          "Fetched artist names:",
-          formattedArtworks.map((artwork) => artwork.artist)
-        )
-
-      } catch (err) {
-
-        // Ignore intentionally canceled requests
-        if (err.name !== 'AbortError') {
-          console.error("Error fetching artworks:", err)
-          setError("Unable to load artworks. Please try again.")
+        if (!controller.signal.aborted) {
+          setArtworks(formattedArtworks)
         }
 
+      } catch (err) {
+        if (err.name !== 'AbortError' && !controller.signal.aborted) {
+          console.error('Error fetching artworks:', err)
+          setError('Unable to load artworks. Please try again.')
+        }
       } finally {
-
         if (!controller.signal.aborted) {
           setLoading(false)
         }
@@ -119,15 +107,11 @@ function App() {
 
     fetchArtworks()
 
-    // Cleanup function
     return () => {
       controller.abort()
     }
-
   }, [])
 
-  // Extract unique artwork categories
-  
   // STEP 12: Extract and normalize artwork categories
   const categories = [
     ...new Set(
@@ -148,44 +132,43 @@ function App() {
     )
     .sort((a, b) => a.localeCompare(b))
 
-
   // STATISTIC 1: Total artworks loaded
   const totalArtworks = artworks.length
 
   // STATISTIC 2: Number of unique identified artists
-  
-  // STATISTIC 2: Number of unique identified artists
   const uniqueArtists = new Set(
     artworks
       .map((artwork) => artwork.artist)
-      .filter((artist) =>
-        typeof artist === 'string' &&
-        artist.trim() !== '' &&
-        artist.trim().toLowerCase() !== 'unknown artist'
+      .filter(
+        (artist) =>
+          typeof artist === 'string' &&
+          artist.trim() !== '' &&
+          artist.trim().toLowerCase() !== 'unknown artist'
       )
       .map((artist) => artist.trim().toLowerCase())
   ).size
 
-
   // STATISTIC 3: Number of artwork categories
   const totalCategories = categories.length
 
-  // Normalize search input
+  // STEP 14: Normalize search input
+  const normalizedSearch = searchQuery
+    .trim()
+    .toLowerCase()
 
-  // Normalize search input
-  const normalizedSearch = searchQuery.trim().toLowerCase()
-
-  // Filter artworks using search and category
+  // STEP 14: Filter artworks by title and category
   const filteredArtworks = artworks.filter((artwork) => {
+    // Safely retrieve artwork title
+    const artworkTitle =
+      typeof artwork.title === 'string'
+        ? artwork.title.toLowerCase()
+        : ''
 
-    // Check artwork title
-    const matchesSearch = artwork.title
-      .toLowerCase()
-      .includes(normalizedSearch)
+    // Search by artwork title
+    const matchesSearch =
+      artworkTitle.includes(normalizedSearch)
 
-    // Check artwork category
-    
-    // Compare categories without capitalization or extra spaces
+    // Filter by artwork category
     const matchesCategory =
       selectedCategory === 'All' ||
       (
@@ -194,14 +177,14 @@ function App() {
           selectedCategory.trim().toLowerCase()
       )
 
-    // Artwork must match both conditions
+    // Both conditions must match
     return matchesSearch && matchesCategory
   })
 
-  // STEP 10: Count artworks matching active filters
+  // STEP 10: Count matching artworks
   const matchingArtworks = filteredArtworks.length
 
-  // Reset all search and filter selections
+  // Reset search and category filter
   const resetFilters = () => {
     setSearchQuery('')
     setSelectedCategory('All')
@@ -209,15 +192,12 @@ function App() {
 
   return (
     <div className="app">
-
-      {/* Header */}
       <Header />
 
       <main className="dashboard">
 
-        {/* Dashboard Introduction */}
+        {/* Dashboard introduction */}
         <div className="dashboard-intro">
-
           <h2>Art Collection Dashboard</h2>
 
           <p>
@@ -225,10 +205,9 @@ function App() {
             and uncover interesting insights
             from museum collections.
           </p>
-
         </div>
-        
-        {/* Dashboard Statistics */}
+
+        {/* Dashboard statistics */}
         <div className="stats-container">
 
           <StatCard
@@ -257,7 +236,7 @@ function App() {
 
         </div>
 
-        {/* Search and Filter Controls */}
+        {/* Search and category controls */}
         <div className="controls-container">
 
           <SearchBar
@@ -281,7 +260,7 @@ function App() {
 
         </div>
 
-        {/* Display matching artwork count */}
+        {/* Dynamic search results count */}
         {!loading && !error && (
           <p className="filter-summary" aria-live="polite">
             {matchingArtworks === totalArtworks
@@ -290,21 +269,21 @@ function App() {
           </p>
         )}
 
-        {/* Loading Message */}
+        {/* Loading message */}
         {loading && (
-          <p className="status-message">
+          <p className="status-message" role="status">
             Loading artworks...
           </p>
         )}
 
-        {/* Error Message */}
+        {/* Error message */}
         {error && (
           <p className="error-message" role="alert">
             {error}
           </p>
         )}
 
-        {/* Display Artwork List */}
+        {/* Display filtered artworks */}
         {!loading && !error && (
           <ArtworkList
             artworks={filteredArtworks}
@@ -313,7 +292,6 @@ function App() {
         )}
 
       </main>
-
     </div>
   )
 }
