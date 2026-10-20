@@ -59,26 +59,100 @@
   margin-bottom: 30px;
 }
 
+
+/* Statistics Cards */
+
 .stat-card {
   background-color: white;
   padding: 25px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid #e7e5e4;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-width: 0;
 }
 
-.stat-card h3 {
-  color: #78716c;
-  font-size: 16px;
-  margin-bottom: 15px;
+/* Statistics Card Hover */
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
-.stat-card p {
-  font-size: 36px;
-  font-weight: bold;
+/* Statistics Card Header */
+
+.stat-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-card-header h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #57534e;
+  margin: 0;
+}
+
+/* Statistics Icons */
+
+.stat-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+/* Statistics Values */
+
+.stat-card .stat-value {
+  font-size: 38px;
+  font-weight: 700;
   color: #292524;
+  margin-bottom: 10px;
+  line-height: 1.2;
 }
+
+/* Statistics Descriptions */
+
+.stat-card .stat-description {
+  font-size: 13px;
+  color: #78716c;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Card Color Variations */
+
+.stat-card-purple {
+  border-top: 4px solid #8b5cf6;
+}
+
+.stat-card-purple .stat-icon {
+  background-color: #f3e8ff;
+}
+
+.stat-card-blue {
+  border-top: 4px solid #3b82f6;
+}
+
+.stat-card-blue .stat-icon {
+  background-color: #dbeafe;
+}
+
+.stat-card-green {
+  border-top: 4px solid #22c55e;
+}
+
+.stat-card-green .stat-icon {
+  background-color: #dcfce7;
+}
+
 
 /* Search and Filter Controls */
 
@@ -315,4 +389,29 @@
   text-align: center;
   color: #78716c;
   font-size: 16px;
+}
+
+
+/* Tablet Statistics Layout */
+
+@media (max-width: 900px) {
+  .stats-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile Statistics Layout */
+
+@media (max-width: 600px) {
+  .stats-container {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 20px;
+  }
+
+  .stat-card .stat-value {
+    font-size: 32px;
+  }
 }

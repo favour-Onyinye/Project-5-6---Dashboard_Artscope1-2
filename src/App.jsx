@@ -187,23 +187,32 @@ function App() {
           </p>
 
         </div>
-
+        
         {/* Dashboard Statistics */}
         <div className="stats-container">
 
           <StatCard
             title="Total Artworks"
-            value={totalArtworks}
+            value={loading || error ? null : totalArtworks}
+            icon="🎨"
+            description="Artworks currently loaded"
+            color="purple"
           />
 
           <StatCard
             title="Unique Artists"
-            value={uniqueArtists}
+            value={loading || error ? null : uniqueArtists}
+            icon="👩‍🎨"
+            description="Identified artists in the collection"
+            color="blue"
           />
 
           <StatCard
             title="Artwork Categories"
-            value={totalCategories}
+            value={loading || error ? null : totalCategories}
+            icon="🖼️"
+            description="Different types of artwork"
+            color="green"
           />
 
         </div>
