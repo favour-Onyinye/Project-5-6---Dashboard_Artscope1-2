@@ -52,6 +52,8 @@ function App() {
 
         // Convert JSON response into JavaScript data
         const data = await response.json()
+        console.log("API records available:", data.pagination?.total)
+        console.log("API records returned:", data.data?.length)
 
         // Make sure the API returned an array
         if (!Array.isArray(data.data)) {
@@ -93,6 +95,11 @@ function App() {
 
         // Save artwork data in React state
         setArtworks(formattedArtworks)
+        console.log("Artworks selected for ArtScope:", formattedArtworks.length)
+        console.log(
+          "Fetched artist names:",
+          formattedArtworks.map((artwork) => artwork.artist)
+        )
 
       } catch (err) {
 
@@ -132,14 +139,24 @@ function App() {
   const totalArtworks = artworks.length
 
   // STATISTIC 2: Number of unique identified artists
+  
+  // STATISTIC 2: Number of unique identified artists
   const uniqueArtists = new Set(
     artworks
       .map((artwork) => artwork.artist)
-      .filter((artist) => artist !== "Unknown Artist")
+      .filter((artist) =>
+        typeof artist === 'string' &&
+        artist.trim() !== '' &&
+        artist.trim().toLowerCase() !== 'unknown artist'
+      )
+      .map((artist) => artist.trim().toLowerCase())
   ).size
+
 
   // STATISTIC 3: Number of artwork categories
   const totalCategories = categories.length
+
+  // Normalize search input
 
   // Normalize search input
   const normalizedSearch = searchQuery.trim().toLowerCase()
@@ -160,6 +177,9 @@ function App() {
     // Artwork must match both conditions
     return matchesSearch && matchesCategory
   })
+
+  // STEP 10: Count artworks matching active filters
+  const matchingArtworks = filteredArtworks.length
 
   // Reset all search and filter selections
   const resetFilters = () => {
@@ -240,6 +260,15 @@ function App() {
           </button>
 
         </div>
+
+        {/* Display matching artwork count */}
+        {!loading && !error && (
+          <p className="filter-summary" aria-live="polite">
+            {matchingArtworks === totalArtworks
+              ? `Exploring all ${totalArtworks} artworks`
+              : `${matchingArtworks} of ${totalArtworks} artworks match your filters`}
+          </p>
+        )}
 
         {/* Loading Message */}
         {loading && (
