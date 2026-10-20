@@ -131,6 +131,30 @@ function App() {
         category.charAt(0).toUpperCase() + category.slice(1)
     )
     .sort((a, b) => a.localeCompare(b))
+  
+  
+  // STEP 15: Count artworks in each category
+  const categoryCounts = {}
+
+  artworks.forEach((artwork) => {
+    const category =
+      typeof artwork.category === 'string'
+        ? artwork.category.trim().toLowerCase()
+        : ''
+
+    // Skip unknown or empty categories
+    if (!category || category === 'unknown') {
+      return
+    }
+
+    // Format the category to match dropdown options
+    const formattedCategory =
+      category.charAt(0).toUpperCase() + category.slice(1)
+
+    // Increase the count for this category
+    categoryCounts[formattedCategory] =
+      (categoryCounts[formattedCategory] ?? 0) + 1
+  })
 
   // STATISTIC 1: Total artworks loaded
   const totalArtworks = artworks.length
@@ -248,7 +272,9 @@ function App() {
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
             categories={categories}
+            categoryCounts={categoryCounts}
           />
+
 
           <button
             type="button"
