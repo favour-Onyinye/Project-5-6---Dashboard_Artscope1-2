@@ -127,13 +127,27 @@ function App() {
   }, [])
 
   // Extract unique artwork categories
+  
+  // STEP 12: Extract and normalize artwork categories
   const categories = [
     ...new Set(
       artworks
         .map((artwork) => artwork.category)
-        .filter((category) => category !== "Unknown")
+        .filter(
+          (category) =>
+            typeof category === 'string' &&
+            category.trim() !== '' &&
+            category.trim().toLowerCase() !== 'unknown'
+        )
+        .map((category) => category.trim().toLowerCase())
     )
-  ].sort()
+  ]
+    .map(
+      (category) =>
+        category.charAt(0).toUpperCase() + category.slice(1)
+    )
+    .sort((a, b) => a.localeCompare(b))
+
 
   // STATISTIC 1: Total artworks loaded
   const totalArtworks = artworks.length
@@ -170,9 +184,15 @@ function App() {
       .includes(normalizedSearch)
 
     // Check artwork category
+    
+    // Compare categories without capitalization or extra spaces
     const matchesCategory =
       selectedCategory === 'All' ||
-      artwork.category === selectedCategory
+      (
+        typeof artwork.category === 'string' &&
+        artwork.category.trim().toLowerCase() ===
+          selectedCategory.trim().toLowerCase()
+      )
 
     // Artwork must match both conditions
     return matchesSearch && matchesCategory
