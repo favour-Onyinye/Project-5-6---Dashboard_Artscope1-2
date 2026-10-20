@@ -1,22 +1,23 @@
-
 import { useState } from 'react'
 
-// Component responsible for displaying artwork images
+// Reusable component for artwork images
 function ArtworkImage({ imageUrl, title }) {
-
-  // Track whether the image fails to load
   const [imageError, setImageError] = useState(false)
 
-  // Show a placeholder when no image is available
+  // Display a fallback when an image is unavailable
   if (!imageUrl || imageError) {
     return (
-      <div className="no-image">
-        No Image Available
+      <div
+        className="no-image"
+        role="img"
+        aria-label={`Image unavailable for ${title}`}
+      >
+        <span aria-hidden="true">🖼️</span>
+        <span>No Image Available</span>
       </div>
     )
   }
 
-  // Display the artwork image
   return (
     <img
       src={imageUrl}
@@ -28,34 +29,42 @@ function ArtworkImage({ imageUrl, title }) {
   )
 }
 
-// Main Artwork List Component
-function ArtworkList({ artworks, totalArtworks, onResetFilters }) {
-
+// Main artwork list component
+function ArtworkList({
+  artworks,
+  totalArtworks,
+  onResetFilters
+}) {
   return (
-    <section className="artwork-list">
+    <section className="artwork-list" aria-labelledby="artwork-list-title">
 
-      <h2>Explore Artworks</h2>
+      <div className="artwork-list-header">
+        <div>
+          <h2 id="artwork-list-title">Explore Artworks</h2>
 
-      {/* Display the number of matching artworks */}
-      <p className="results-count">
-        Showing {artworks.length} of {totalArtworks} artworks
-      </p>
+          <p className="results-count" aria-live="polite">
+            Showing {artworks.length} of {totalArtworks} artworks
+          </p>
+        </div>
+      </div>
 
-      {/* Check whether artworks are available */}
-      
+      {/* Empty search results */}
       {artworks.length === 0 ? (
-
         <div className="no-results">
 
-          <span className="no-results-icon" aria-hidden="true">
+          <span
+            className="no-results-icon"
+            aria-hidden="true"
+          >
             🔎
           </span>
 
           <h3>No Artworks Found</h3>
 
           <p>
-            We couldn't find any artworks matching your search
-            and selected category. Try changing your filters.
+            We couldn't find any artworks matching your
+            current search and category filters.
+            Try changing your search or resetting the filters.
           </p>
 
           <button
@@ -67,13 +76,11 @@ function ArtworkList({ artworks, totalArtworks, onResetFilters }) {
           </button>
 
         </div>
-
       ) : (
-
 
         <div className="artwork-table">
 
-          {/* Table Headings */}
+          {/* Desktop column headings */}
           <div className="artwork-row artwork-heading">
             <span>Image</span>
             <span>Artwork Title</span>
@@ -82,51 +89,41 @@ function ArtworkList({ artworks, totalArtworks, onResetFilters }) {
             <span>Date</span>
           </div>
 
-          {/* Dynamically display artwork records */}
+          {/* Artwork records */}
           {artworks.map((artwork) => (
-
             <div
               className="artwork-row"
               key={artwork.id}
             >
 
-              {/* Artwork Image */}
               <div className="artwork-image-container">
-
                 <ArtworkImage
                   key={artwork.imageUrl || artwork.id}
                   imageUrl={artwork.imageUrl}
-                  title={artwork.title}
+                  title={artwork.title || 'Untitled artwork'}
                 />
-
               </div>
 
-              {/* Artwork Title */}
               <span className="artwork-title">
-                {artwork.title}
+                {artwork.title || 'Untitled'}
               </span>
 
-              {/* Artist Name */}
-              <span>
-                {artwork.artist}
+              <span className="artwork-detail">
+                {artwork.artist || 'Unknown Artist'}
               </span>
 
-              {/* Artwork Category */}
-              <span>
-                {artwork.category}
+              <span className="artwork-detail">
+                {artwork.category || 'Unknown'}
               </span>
 
-              {/* Artwork Date */}
-              <span>
-                {artwork.date}
+              <span className="artwork-detail">
+                {artwork.date || 'Unknown Date'}
               </span>
 
             </div>
-
           ))}
 
         </div>
-
       )}
 
     </section>

@@ -496,15 +496,23 @@
   box-shadow: var(--shadow-card);
 }
 
+.artwork-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
 .artwork-list h2 {
-  margin-bottom: 10px;
+  margin: 0 0 6px;
   color: var(--text-primary);
   font-size: 24px;
   font-weight: 750;
 }
 
 .results-count {
-  margin-bottom: 20px;
+  margin: 0;
   color: var(--text-muted);
   font-size: 14px;
 }
@@ -563,6 +571,16 @@
   line-height: 1.5;
 }
 
+/* =========================================
+   STEP : ARTWORK DETAILS
+========================================= */
+
+.artwork-detail {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 
 /* =========================================
    17. ARTWORK IMAGES
@@ -572,9 +590,9 @@
   width: 90px;
   height: 90px;
   overflow: hidden;
-
   border-radius: var(--radius-sm);
   background-color: var(--surface-muted);
+  flex-shrink: 0;
 }
 
 .artwork-image {
@@ -582,8 +600,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.2s ease;
 }
 
+.artwork-row:not(.artwork-heading):hover .artwork-image {
+  transform: scale(1.04);
+}
 
 /* =========================================
    18. MISSING IMAGE PLACEHOLDER
@@ -591,8 +613,10 @@
 
 .no-image {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 4px;
 
   width: 100%;
   height: 100%;
@@ -601,8 +625,13 @@
   background-color: #e7e5e4;
   color: var(--text-muted);
 
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.4;
   text-align: center;
+}
+
+.no-image span:first-child {
+  font-size: 20px;
 }
 
 
@@ -839,9 +868,46 @@
     overflow-wrap: anywhere;
   }
 
-  .artwork-title {
-    font-size: 15px;
-  }
+  
+/* Add or update these rules inside the existing
+   @media (max-width: 600px) block */
+
+.artwork-row {
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: start;
+  padding: 18px 8px;
+}
+
+.artwork-image-container {
+  width: 75px;
+  height: 75px;
+  grid-column: 1;
+  grid-row: 1 / span 4;
+}
+
+.artwork-row span {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.artwork-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.artwork-detail {
+  font-size: 13px;
+}
+
+.artwork-list-header {
+  margin-bottom: 18px;
+}
+
+.artwork-list h2 {
+  font-size: 21px;
+}
+
 
   /* No Results */
 
