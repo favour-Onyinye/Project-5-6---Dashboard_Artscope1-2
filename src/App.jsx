@@ -251,6 +251,8 @@ function App() {
         </div>
 
         {/* Dashboard statistics */}
+       
+        {/* Dashboard statistics */}
         <div className="stats-container">
 
           <StatCard
@@ -278,6 +280,7 @@ function App() {
           />
 
         </div>
+
 
         {/* Search and category controls */}
         <div className="controls-container">

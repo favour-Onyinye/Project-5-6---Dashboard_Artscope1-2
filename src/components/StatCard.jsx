@@ -1,28 +1,47 @@
+function StatCard({
+  title,
+  value,
+  icon,
+  description,
+  color = 'purple'
+}) {
 
-function StatCard({ title, value, icon, description, color }) {
+  // Format the statistic value
+  const formattedValue =
+    typeof value === 'number'
+      ? value.toLocaleString()
+      : '—'
+
   return (
-    <div className={`stat-card stat-card-${color}`}>
+    <article className={`stat-card stat-card-${color}`}>
 
-        <div className="stat-card-header">
+      {/* Card heading */}
+      <div className="stat-card-header">
 
-            <span className="stat-icon" aria-hidden="true">
-            {icon}
-            </span>
+        <span
+          className="stat-icon"
+          aria-hidden="true"
+        >
+          {icon}
+        </span>
 
-            <h3>{title}</h3>
+        <h3>{title}</h3>
 
-        </div>
+      </div>
 
-        <p className="stat-value">
-            {value === null ? "—" : value.toLocaleString()}
-            </p>
+      {/* Main statistic */}
+      <p className="stat-value">
+        {formattedValue}
+      </p>
 
-        <p className="stat-description">
-            {description}
-        </p>
+      {/* Statistic description */}
+      <p className="stat-description">
+        {description}
+      </p>
 
-    </div>
+    </article>
   )
 }
 
 export default StatCard
+

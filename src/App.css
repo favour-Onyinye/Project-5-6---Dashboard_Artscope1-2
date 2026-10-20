@@ -90,6 +90,7 @@
 }
 
 
+
 /* =========================================
    4. STATISTICS CONTAINER
 ========================================= */
@@ -99,6 +100,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
   margin-bottom: 35px;
+  align-items: stretch;
 }
 
 
@@ -107,12 +109,20 @@
 ========================================= */
 
 .stat-card {
+  display: flex;
+  flex-direction: column;
+
   min-width: 0;
-  background-color: var(--surface);
+  min-height: 190px;
   padding: 25px;
+
+  background-color: var(--surface);
   border: 1px solid var(--border-color);
+  border-top-width: 4px;
   border-radius: var(--radius-lg);
+
   box-shadow: var(--shadow-card);
+
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -120,8 +130,10 @@
 
 .stat-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
 }
+
+/* Card title and icon */
 
 .stat-card-header {
   display: flex;
@@ -135,32 +147,47 @@
   color: var(--text-secondary);
   font-size: 15px;
   font-weight: 600;
+  line-height: 1.4;
 }
+
+/* Card icon */
 
 .stat-icon {
   display: flex;
   justify-content: center;
   align-items: center;
+
   width: 46px;
   height: 46px;
-  border-radius: 12px;
-  font-size: 24px;
   flex-shrink: 0;
+
+  border-radius: var(--radius-md);
+  font-size: 24px;
 }
+
+/* Main statistic number */
 
 .stat-card .stat-value {
-  margin-bottom: 10px;
+  margin: 0 0 10px;
+
   color: var(--text-primary);
-  font-size: 38px;
-  font-weight: 700;
+  font-size: clamp(32px, 3vw, 40px);
+  font-weight: 800;
   line-height: 1.2;
+  letter-spacing: -1px;
+
+  font-variant-numeric: tabular-nums;
 }
 
+/* Card description */
+
 .stat-card .stat-description {
-  margin: 0;
+  margin: auto 0 0;
+  padding-top: 8px;
+
   color: var(--text-muted);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 
@@ -168,29 +195,36 @@
    6. STATISTICS CARD COLORS
 ========================================= */
 
+/* Purple: Total Artworks */
+
 .stat-card-purple {
-  border-top: 4px solid #8b5cf6;
+  border-top-color: #8b5cf6;
 }
 
 .stat-card-purple .stat-icon {
   background-color: #f3e8ff;
 }
 
+/* Blue: Unique Artists */
+
 .stat-card-blue {
-  border-top: 4px solid #3b82f6;
+  border-top-color: #3b82f6;
 }
 
 .stat-card-blue .stat-icon {
   background-color: #dbeafe;
 }
 
+/* Green: Artwork Categories */
+
 .stat-card-green {
-  border-top: 4px solid #22c55e;
+  border-top-color: #22c55e;
 }
 
 .stat-card-green .stat-icon {
   background-color: #dcfce7;
 }
+
 
 
 /* =========================================
@@ -744,6 +778,7 @@
   }
 
   .stat-card {
+    min-height: 170px;
     padding: 20px;
   }
 
@@ -843,3 +878,8 @@
   }
 }
 
+@media (max-width: 900px) {
+  .stats-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
