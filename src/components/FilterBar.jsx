@@ -8,14 +8,14 @@ function FilterBar({
   return (
     <div className="filter-container">
 
-      {/* Filter label */}
+      {/* Category filter label */}
       <label htmlFor="category-filter">
         Filter by Category
       </label>
 
       <div className="filter-select-wrapper">
 
-        {/* Category dropdown */}
+        {/* Controlled category dropdown */}
         <select
           id="category-filter"
           value={selectedCategory}
@@ -25,20 +25,19 @@ function FilterBar({
           disabled={categories.length === 0}
         >
 
+          {/* Default option */}
           <option value="All">
             All Categories
           </option>
 
-          {/* Generate options dynamically */}
+          {/* Dynamically display categories and counts */}
           {categories.map((category) => (
-
             <option
               key={category}
               value={category}
             >
               {category} ({categoryCounts[category] ?? 0})
             </option>
-
           ))}
 
         </select>
@@ -50,4 +49,3 @@ function FilterBar({
 }
 
 export default FilterBar
-

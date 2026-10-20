@@ -1,5 +1,3 @@
-
-
 function SearchBar({ searchQuery, setSearchQuery }) {
 
   // Clear only the search input
@@ -10,7 +8,6 @@ function SearchBar({ searchQuery, setSearchQuery }) {
   return (
     <div className="search-container">
 
-      {/* Search label */}
       <label htmlFor="artwork-search">
         Search Artworks
       </label>
@@ -37,7 +34,7 @@ function SearchBar({ searchQuery, setSearchQuery }) {
           autoComplete="off"
         />
 
-        {/* Clear button */}
+        {/* Clear search button */}
         {searchQuery.length > 0 && (
           <button
             type="button"

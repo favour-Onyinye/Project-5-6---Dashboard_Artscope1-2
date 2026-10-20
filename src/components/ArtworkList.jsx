@@ -29,7 +29,7 @@ function ArtworkImage({ imageUrl, title }) {
 }
 
 // Main Artwork List Component
-function ArtworkList({ artworks, totalArtworks }) {
+function ArtworkList({ artworks, totalArtworks, onResetFilters }) {
 
   return (
     <section className="artwork-list">
@@ -42,13 +42,34 @@ function ArtworkList({ artworks, totalArtworks }) {
       </p>
 
       {/* Check whether artworks are available */}
+      
       {artworks.length === 0 ? (
 
-        <p className="no-results">
-          No artworks found. Try changing your search or filters.
-        </p>
+        <div className="no-results">
+
+          <span className="no-results-icon" aria-hidden="true">
+            🔎
+          </span>
+
+          <h3>No Artworks Found</h3>
+
+          <p>
+            We couldn't find any artworks matching your search
+            and selected category. Try changing your filters.
+          </p>
+
+          <button
+            type="button"
+            className="no-results-reset"
+            onClick={onResetFilters}
+          >
+            Reset Filters
+          </button>
+
+        </div>
 
       ) : (
+
 
         <div className="artwork-table">
 
