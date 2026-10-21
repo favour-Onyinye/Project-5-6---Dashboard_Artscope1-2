@@ -121,7 +121,7 @@ The following features have been implemented:
 
 ## Walkthrough GIF
 
-Walkthrough GIF: COMING SOON
+![ArtScope Gif](./public/Artscope.gif)
 
 ## Known Limitations
 

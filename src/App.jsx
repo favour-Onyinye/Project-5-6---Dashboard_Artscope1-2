@@ -1,17 +1,16 @@
+
 import { useState, useEffect } from 'react'
 import './App.css'
 
-// Import API URL
 import { ARTWORK_API_URL } from './api/artworkApi.js'
 
-// Import React components
 import Header from './components/Header.jsx'
 import StatCard from './components/StatCard.jsx'
 import SearchBar from './components/SearchBar.jsx'
 import FilterBar from './components/FilterBar.jsx'
 import ArtworkList from './components/ArtworkList.jsx'
 
-// STEP 16: Normalize artwork categories
+// Normalize artwork categories
 function normalizeCategory(category) {
   if (typeof category !== 'string') {
     return ''
@@ -27,21 +26,18 @@ function normalizeCategory(category) {
 }
 
 function App() {
-
-  // Store artwork data
+  // Artwork data
   const [artworks, setArtworks] = useState([])
 
-  // Store search input
+  // Search and filter state
   const [searchQuery, setSearchQuery] = useState('')
-
-  // Store selected category
   const [selectedCategory, setSelectedCategory] = useState('All')
 
-  // Track API loading and errors
+  // API state
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  // STEP 6: Fetch artwork data
+  // Fetch artworks when the application loads
   useEffect(() => {
     const controller = new AbortController()
 
@@ -50,51 +46,48 @@ function App() {
         setLoading(true)
         setError(null)
 
-        // Request artwork data
         const response = await fetch(ARTWORK_API_URL, {
           signal: controller.signal
         })
 
         if (!response.ok) {
-          throw new Error('Failed to fetch artworks')
+          throw new Error(
+            `Artwork API returned status ${response.status}`
+          )
         }
 
-        // Parse the API response
         const data = await response.json()
 
-        // Validate the response
         if (!Array.isArray(data.data)) {
           throw new Error('Invalid artwork data received')
         }
 
-        // Get museum image server URL
+        // Declare iiifBaseUrl only once
         const iiifBaseUrl =
           data.config?.iiif_url ||
           'https://www.artic.edu/iiif/2'
 
-        // Prioritize public-domain artworks with images
-        const sortedArtworks = [...data.data].sort((a, b) => {
-          const aHasImage = Boolean(
-            a.is_public_domain && a.image_id
-          )
-
-          const bHasImage = Boolean(
-            b.is_public_domain && b.image_id
-          )
-
-          return Number(bHasImage) - Number(aHasImage)
+        // Find public-domain artworks with image IDs
+        const artworksWithImages = data.data.filter((artwork) => {
+          return artwork.is_public_domain === true &&
+            typeof artwork.image_id === 'string' &&
+            artwork.image_id.trim() !== ''
         })
 
-        // Select up to 20 artworks
-        const selectedArtworks = sortedArtworks.slice(0, 20)
+        // Use up to 20 artworks with available image IDs
+        const selectedArtworks = artworksWithImages.slice(0, 20)
 
-        // Transform the API response
+        // Build the artwork records
+        
         const formattedArtworks = selectedArtworks.map((artwork) => {
+          // Use the museum's recommended, commonly cached image size
+          const imageUrl = artwork.image_id
+            ? `${iiifBaseUrl}/${artwork.image_id}/full/843,/0/default.jpg`
+            : null
 
-          const imageUrl =
-            artwork.is_public_domain && artwork.image_id
-              ? `${iiifBaseUrl}/${artwork.image_id}/full/200,/0/default.jpg`
-              : null
+          // Low-resolution preview from the API
+          const fallbackImage =
+            artwork.thumbnail?.lqip || null
 
           return {
             id: artwork.id,
@@ -102,24 +95,27 @@ function App() {
             artist: artwork.artist_title || 'Unknown Artist',
             category: artwork.artwork_type_title || 'Unknown',
             date: artwork.date_display || 'Unknown Date',
-            imageUrl
+            imageUrl,
+            fallbackImage
           }
         })
 
-        // Update artwork state
+        // Temporary debugging information
+        console.log('API artworks returned:', data.data.length)
+        console.log('Artworks with image IDs:', artworksWithImages.length)
+        console.log('Selected artworks:', selectedArtworks.length)
+        console.log('IIIF base URL:', iiifBaseUrl)
+        console.log('First image URL:', formattedArtworks[0]?.imageUrl)
+
         if (!controller.signal.aborted) {
           setArtworks(formattedArtworks)
         }
-
       } catch (err) {
-
-        if (err.name !== 'AbortError' && !controller.signal.aborted) {
+        if (!controller.signal.aborted && err.name !== 'AbortError') {
           console.error('Error fetching artworks:', err)
           setError('Unable to load artworks. Please try again.')
         }
-
       } finally {
-
         if (!controller.signal.aborted) {
           setLoading(false)
         }
@@ -128,14 +124,12 @@ function App() {
 
     fetchArtworks()
 
-    // Cleanup function
     return () => {
       controller.abort()
     }
-
   }, [])
 
-  // STEP 16: Extract unique normalized categories
+  // Get unique artwork categories
   const categories = [
     ...new Set(
       artworks
@@ -148,7 +142,7 @@ function App() {
     )
     .sort((a, b) => a.localeCompare(b))
 
-  // STEP 16: Count artworks in each category
+  // Count artworks in each category
   const categoryCounts = {}
 
   artworks.forEach((artwork) => {
@@ -165,10 +159,9 @@ function App() {
       (categoryCounts[formattedCategory] ?? 0) + 1
   })
 
-  // STATISTIC 1: Total artworks loaded
+  // Summary statistics
   const totalArtworks = artworks.length
 
-  // STATISTIC 2: Unique identified artists
   const uniqueArtists = new Set(
     artworks
       .map((artwork) => artwork.artist)
@@ -180,16 +173,13 @@ function App() {
       .map((artist) => artist.trim().toLowerCase())
   ).size
 
-  // STATISTIC 3: Unique artwork categories
   const totalCategories = categories.length
 
-  // STEP 14: Normalize the search query
+  // Search artworks by title
   const normalizedSearch = searchQuery.trim().toLowerCase()
 
-  // STEP 16: Filter by artwork title AND category
+  // Apply both search and category filtering
   const filteredArtworks = artworks.filter((artwork) => {
-
-    // Search by title
     const artworkTitle =
       typeof artwork.title === 'string'
         ? artwork.title.toLowerCase()
@@ -198,7 +188,6 @@ function App() {
     const matchesSearch =
       artworkTitle.includes(normalizedSearch)
 
-    // Filter by category
     const normalizedSelectedCategory =
       normalizeCategory(selectedCategory)
 
@@ -210,20 +199,18 @@ function App() {
           normalizedSelectedCategory
       )
 
-    // Both conditions must match
     return matchesSearch && matchesCategory
   })
 
-  // STEP 10: Count matching artworks
+  // Matching results
   const matchingArtworks = filteredArtworks.length
-  // STEP 17: Determine which filters are active
+
+  // Active filter indicators
   const hasSearchQuery = searchQuery.trim() !== ''
-
   const hasCategoryFilter = selectedCategory !== 'All'
-
   const hasActiveFilters = hasSearchQuery || hasCategoryFilter
 
-  // Reset all filters
+  // Reset both filters
   const resetFilters = () => {
     setSearchQuery('')
     setSelectedCategory('All')
@@ -231,15 +218,11 @@ function App() {
 
   return (
     <div className="app">
-
-      {/* Header */}
       <Header />
 
       <main className="dashboard">
 
-        {/* Dashboard introduction */}
         <div className="dashboard-intro">
-
           <h2>Art Collection Dashboard</h2>
 
           <p>
@@ -247,14 +230,10 @@ function App() {
             and uncover interesting insights
             from museum collections.
           </p>
-
         </div>
 
-        {/* Dashboard statistics */}
-       
-        {/* Dashboard statistics */}
+        {/* Statistics */}
         <div className="stats-container">
-
           <StatCard
             title="Total Artworks"
             value={loading || error ? null : totalArtworks}
@@ -278,13 +257,10 @@ function App() {
             description="Different types of artwork"
             color="green"
           />
-
         </div>
 
-
-        {/* Search and category controls */}
+        {/* Search and filter controls */}
         <div className="controls-container">
-
           <SearchBar
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -304,14 +280,11 @@ function App() {
           >
             Reset Filters
           </button>
-
         </div>
 
-
-        {/* STEP 17: Display active filters */}
+        {/* Show active filters */}
         {!loading && !error && hasActiveFilters && (
           <div className="active-filters">
-
             <span className="active-filters-label">
               Active Filters:
             </span>
@@ -327,12 +300,10 @@ function App() {
                 Category: {selectedCategory}
               </span>
             )}
-
           </div>
         )}
 
-
-        {/* Matching artwork count */}
+        {/* Matching results */}
         {!loading && !error && (
           <p className="filter-summary" aria-live="polite">
             {matchingArtworks === totalArtworks
@@ -341,29 +312,27 @@ function App() {
           </p>
         )}
 
-        {/* Loading message */}
+        {/* Loading state */}
         {loading && (
           <p className="status-message" role="status">
             Loading artworks...
           </p>
         )}
 
-        {/* Error message */}
+        {/* Error state */}
         {error && (
           <p className="error-message" role="alert">
             {error}
           </p>
         )}
 
-        {/* Display filtered artwork records */}
+        {/* Artwork list */}
         {!loading && !error && (
-          
           <ArtworkList
             artworks={filteredArtworks}
             totalArtworks={totalArtworks}
             onResetFilters={resetFilters}
           />
-
         )}
 
       </main>

@@ -1,11 +1,23 @@
 import { useState } from 'react'
 
-// Reusable component for artwork images
-function ArtworkImage({ imageUrl, title }) {
+// Displays an artwork image or a fallback
+
+function ArtworkImage({
+  imageUrl,
+  fallbackImage,
+  title
+}) {
   const [imageError, setImageError] = useState(false)
 
-  // Display a fallback when an image is unavailable
-  if (!imageUrl || imageError) {
+  // Use the full image if it has not failed.
+  // Otherwise, try the museum's thumbnail preview.
+  const displayUrl =
+    imageUrl && !imageError
+      ? imageUrl
+      : fallbackImage
+
+  // If neither image is available, display the placeholder.
+  if (!displayUrl) {
     return (
       <div
         className="no-image"
@@ -20,7 +32,7 @@ function ArtworkImage({ imageUrl, title }) {
 
   return (
     <img
-      src={imageUrl}
+      src={displayUrl}
       alt={title}
       className="artwork-image"
       loading="lazy"
@@ -29,42 +41,41 @@ function ArtworkImage({ imageUrl, title }) {
   )
 }
 
-// Main artwork list component
+
+// Displays the filtered artwork collection
 function ArtworkList({
   artworks,
   totalArtworks,
   onResetFilters
 }) {
   return (
-    <section className="artwork-list" aria-labelledby="artwork-list-title">
-
+    <section
+      className="artwork-list"
+      aria-labelledby="artwork-list-title"
+    >
       <div className="artwork-list-header">
         <div>
-          <h2 id="artwork-list-title">Explore Artworks</h2>
+          <h2 id="artwork-list-title">
+            Explore Artworks
+          </h2>
 
-          <p className="results-count" aria-live="polite">
+          <p className="results-count">
             Showing {artworks.length} of {totalArtworks} artworks
           </p>
         </div>
       </div>
 
-      {/* Empty search results */}
       {artworks.length === 0 ? (
         <div className="no-results">
-
-          <span
-            className="no-results-icon"
-            aria-hidden="true"
-          >
+          <span className="no-results-icon" aria-hidden="true">
             🔎
           </span>
 
           <h3>No Artworks Found</h3>
 
           <p>
-            We couldn't find any artworks matching your
-            current search and category filters.
-            Try changing your search or resetting the filters.
+            We couldn't find any artworks matching
+            your current search and category filters.
           </p>
 
           <button
@@ -74,13 +85,10 @@ function ArtworkList({
           >
             Reset Filters
           </button>
-
         </div>
       ) : (
-
         <div className="artwork-table">
 
-          {/* Desktop column headings */}
           <div className="artwork-row artwork-heading">
             <span>Image</span>
             <span>Artwork Title</span>
@@ -89,17 +97,14 @@ function ArtworkList({
             <span>Date</span>
           </div>
 
-          {/* Artwork records */}
           {artworks.map((artwork) => (
-            <div
-              className="artwork-row"
-              key={artwork.id}
-            >
+            <div className="artwork-row" key={artwork.id}>
 
               <div className="artwork-image-container">
                 <ArtworkImage
-                  key={artwork.imageUrl || artwork.id}
+                  key={`${artwork.id}-${artwork.imageUrl}`}
                   imageUrl={artwork.imageUrl}
+                  fallbackImage={artwork.fallbackImage}
                   title={artwork.title || 'Untitled artwork'}
                 />
               </div>
@@ -125,7 +130,6 @@ function ArtworkList({
 
         </div>
       )}
-
     </section>
   )
 }
