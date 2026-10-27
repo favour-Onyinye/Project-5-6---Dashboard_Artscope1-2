@@ -10,6 +10,7 @@ import SearchBar from './components/SearchBar.jsx'
 import FilterBar from './components/FilterBar.jsx'
 import ArtworkList from './components/ArtworkList.jsx'
 import ArtworkCategoryChart from './components/charts/ArtworkCategoryChart.jsx'
+import ArtworkCenturyChart from './components/charts/ArtworkCenturyChart.jsx'
 
 // Normalize artwork categories
 function normalizeCategory(category) {
@@ -260,13 +261,18 @@ function App() {
           />
         </div>
 
-        {/* Artwork data visualization */}
+        {/* Project 6 - Data visualizations */}
         {!loading && !error && (
-          <div className="charts-section">
+          <section
+            className="charts-section"
+            aria-label="Artwork data visualizations"
+          >
             <ArtworkCategoryChart artworks={artworks} />
-          </div>
+
+            <ArtworkCenturyChart artworks={artworks} />
+          </section>
         )}
-        
+
         {/* Search and filter controls */}
         <div className="controls-container">
           <SearchBar

@@ -1297,9 +1297,27 @@
    PROJECT 6 - DATA VISUALIZATIONS
 ========================================= */
 
+
+/* Project 6 - Two chart layout */
+
 .charts-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   margin-bottom: 35px;
 }
+
+.charts-section .chart-card {
+  min-width: 0;
+}
+
+/* Stack charts on smaller screens */
+@media (max-width: 900px) {
+  .charts-section {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 .chart-card {
   min-width: 0;
