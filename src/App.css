@@ -1549,3 +1549,316 @@
     font-size: 23px;
   }
 }
+
+
+/* =========================================
+   PROJECT 6 - FINAL DESIGN POLISH
+========================================= */
+
+.main-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.main-content .app {
+  min-width: 0;
+  width: 100%;
+}
+
+.dashboard,
+.artwork-detail-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.dashboard {
+  padding: 36px 28px 70px;
+}
+
+.dashboard-intro {
+  margin-bottom: 30px;
+}
+
+.dashboard-intro h2 {
+  letter-spacing: -0.5px;
+}
+
+@media (max-width: 768px) {
+  .main-layout {
+    flex-direction: column;
+  }
+
+  .dashboard {
+    padding: 28px 18px 50px;
+  }
+}
+
+
+/* Consistent cards */
+
+.stat-card,
+.insight-card,
+.chart-card,
+.artwork-list,
+.detail-card {
+  min-width: 0;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.stat-card,
+.insight-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+  .stat-card:hover,
+  .insight-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card,
+  .insight-card {
+    transition: none;
+  }
+}
+
+
+/* Artwork list improvements */
+
+.artwork-row {
+  transition: background-color 0.2s ease;
+}
+
+.artwork-row:not(.artwork-heading):hover {
+  background-color: #f5f3ff;
+}
+
+.artwork-link {
+  display: block;
+  min-width: 0;
+  color: #6d28d9;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.artwork-link:hover {
+  color: #5b21b6;
+  text-decoration: underline;
+}
+
+.artwork-image-container a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.artwork-image-container a:focus-visible,
+.artwork-link:focus-visible {
+  outline: 3px solid #8b5cf6;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artwork-row {
+    transition: none;
+  }
+}
+
+
+/* Mobile artwork row fixes */
+
+@media (max-width: 600px) {
+  .artwork-row:not(.artwork-heading) {
+    display: grid;
+    grid-template-columns: 75px minmax(0, 1fr);
+    gap: 8px 14px;
+    align-items: start;
+  }
+
+  .artwork-image-container {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: 75px;
+    height: 75px;
+  }
+
+  .artwork-row > .artwork-title,
+  .artwork-row > .artwork-detail {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .artwork-row > .artwork-title {
+    grid-row: 1;
+    font-size: 15px;
+  }
+
+  .artwork-row > .artwork-detail {
+    font-size: 13px;
+  }
+
+  .artwork-list {
+    padding: 16px 12px;
+  }
+}
+
+
+/* Mobile artwork row fixes */
+
+@media (max-width: 600px) {
+  .artwork-row:not(.artwork-heading) {
+    display: grid;
+    grid-template-columns: 75px minmax(0, 1fr);
+    gap: 8px 14px;
+    align-items: start;
+  }
+
+  .artwork-image-container {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: 75px;
+    height: 75px;
+  }
+
+  .artwork-row > .artwork-title,
+  .artwork-row > .artwork-detail {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .artwork-row > .artwork-title {
+    grid-row: 1;
+    font-size: 15px;
+  }
+
+  .artwork-row > .artwork-detail {
+    font-size: 13px;
+  }
+
+  .artwork-list {
+    padding: 16px 12px;
+  }
+}
+
+
+/* Responsive data visualizations */
+
+.analytics-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.analytics-section .charts-section {
+  display: block;
+  width: 100%;
+}
+
+.chart-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chart-container {
+  width: 100%;
+  height: 350px;
+  min-width: 0;
+}
+
+.chart-toggle {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .chart-container {
+    height: 300px;
+  }
+
+  .chart-card {
+    padding: 20px 12px;
+  }
+
+  .analytics-header {
+    align-items: stretch;
+  }
+
+  .chart-toggle {
+    width: 100%;
+  }
+
+  .chart-toggle-button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+
+/* Artwork detail page polish */
+
+.detail-card {
+  align-items: start;
+  gap: 30px;
+}
+
+.detail-image-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.detail-image {
+  display: block;
+  width: 100%;
+  max-height: 550px;
+  object-fit: contain;
+}
+
+.detail-content {
+  min-width: 0;
+}
+
+.detail-grid {
+  gap: 14px;
+}
+
+.detail-grid > div {
+  min-width: 0;
+}
+
+.detail-description {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .detail-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .artwork-detail-page {
+    padding: 24px 16px 50px;
+  }
+
+  .detail-card {
+    padding: 18px;
+  }
+
+  .detail-content h2 {
+    font-size: 24px;
+  }
+}
