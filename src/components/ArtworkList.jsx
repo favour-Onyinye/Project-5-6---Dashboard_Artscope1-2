@@ -1,5 +1,5 @@
 import { useState } from 'react'
-
+import { Link } from 'react-router';
 // Displays an artwork image or a fallback
 
 function ArtworkImage({
@@ -97,21 +97,30 @@ function ArtworkList({
             <span>Date</span>
           </div>
 
+          
           {artworks.map((artwork) => (
             <div className="artwork-row" key={artwork.id}>
 
               <div className="artwork-image-container">
-                <ArtworkImage
-                  key={`${artwork.id}-${artwork.imageUrl}`}
-                  imageUrl={artwork.imageUrl}
-                  fallbackImage={artwork.fallbackImage}
-                  title={artwork.title || 'Untitled artwork'}
-                />
+                <Link
+                  to={`/artwork/${artwork.id}`}
+                  aria-label={`View details for ${artwork.title || 'Untitled artwork'}`}
+                >
+                  <ArtworkImage
+                    key={`${artwork.id}-${artwork.imageUrl}`}
+                    imageUrl={artwork.imageUrl}
+                    fallbackImage={artwork.fallbackImage}
+                    title={artwork.title || 'Untitled artwork'}
+                  />
+                </Link>
               </div>
 
-              <span className="artwork-title">
+              <Link
+                to={`/artwork/${artwork.id}`}
+                className="artwork-title artwork-link"
+              >
                 {artwork.title || 'Untitled'}
-              </span>
+              </Link>
 
               <span className="artwork-detail">
                 {artwork.artist || 'Unknown Artist'}
