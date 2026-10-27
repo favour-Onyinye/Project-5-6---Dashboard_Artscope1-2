@@ -1141,3 +1141,210 @@
   }
 }
 
+
+
+/* =========================================
+   PROJECT 6 - SHARED SIDEBAR
+========================================= */
+
+.main-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+  padding: 30px 18px;
+
+  background-color: #24211f;
+  color: white;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 30px;
+}
+
+.sidebar-brand span {
+  font-size: 28px;
+}
+
+.sidebar-brand h2 {
+  margin: 0;
+  font-size: 23px;
+  color: #ffffff;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 13px 15px;
+  border-radius: 8px;
+
+  color: #d6d3d1;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.sidebar-link:hover {
+  background-color: #44403c;
+  color: #ffffff;
+}
+
+.sidebar-link.active {
+  background-color: #7c3aed;
+  color: #ffffff;
+}
+
+.sidebar-link:focus-visible {
+  outline: 2px solid #d6c3a5;
+  outline-offset: 3px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 20px 10px 0;
+  border-top: 1px solid #44403c;
+}
+
+.sidebar-footer p {
+  margin: 0 0 8px;
+  color: #d6c3a5;
+  font-size: 13px;
+}
+
+.sidebar-footer small {
+  color: #a8a29e;
+  font-size: 11px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+#artworks,
+#about {
+  scroll-margin-top: 20px;
+}
+
+/* Tablet and mobile */
+
+@media (max-width: 768px) {
+  .main-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .sidebar-brand {
+    padding-bottom: 12px;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sidebar-link {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-link {
+    transition: none;
+  }
+}
+
+
+/* =========================================
+   PROJECT 6 - DATA VISUALIZATIONS
+========================================= */
+
+.charts-section {
+  margin-bottom: 35px;
+}
+
+.chart-card {
+  min-width: 0;
+  padding: 28px;
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.chart-card h2 {
+  margin: 0 0 10px;
+  color: var(--text-primary);
+  font-size: 23px;
+}
+
+.chart-description {
+  margin-bottom: 25px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.chart-container {
+  width: 100%;
+  height: 350px;
+  min-width: 0;
+}
+
+.chart-empty {
+  padding: 45px 15px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .chart-card {
+    padding: 18px 12px;
+  }
+
+  .chart-card h2 {
+    font-size: 20px;
+  }
+
+  .chart-container {
+    height: 300px;
+  }
+}

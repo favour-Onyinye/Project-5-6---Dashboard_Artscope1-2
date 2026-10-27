@@ -9,6 +9,7 @@ import StatCard from './components/StatCard.jsx'
 import SearchBar from './components/SearchBar.jsx'
 import FilterBar from './components/FilterBar.jsx'
 import ArtworkList from './components/ArtworkList.jsx'
+import ArtworkCategoryChart from './components/charts/ArtworkCategoryChart.jsx'
 
 // Normalize artwork categories
 function normalizeCategory(category) {
@@ -222,7 +223,7 @@ function App() {
 
       <main className="dashboard">
 
-        <div className="dashboard-intro">
+        <div className="dashboard-intro" id="about">
           <h2>Art Collection Dashboard</h2>
 
           <p>
@@ -259,6 +260,13 @@ function App() {
           />
         </div>
 
+        {/* Artwork data visualization */}
+        {!loading && !error && (
+          <div className="charts-section">
+            <ArtworkCategoryChart artworks={artworks} />
+          </div>
+        )}
+        
         {/* Search and filter controls */}
         <div className="controls-container">
           <SearchBar
@@ -327,13 +335,15 @@ function App() {
         )}
 
         {/* Artwork list */}
-        {!loading && !error && (
-          <ArtworkList
-            artworks={filteredArtworks}
-            totalArtworks={totalArtworks}
-            onResetFilters={resetFilters}
-          />
-        )}
+        <div id="artworks">
+          {!loading && !error && (
+            <ArtworkList
+              artworks={filteredArtworks}
+              totalArtworks={totalArtworks}
+              onResetFilters={resetFilters}
+            />
+          )}
+        </div>
 
       </main>
     </div>
