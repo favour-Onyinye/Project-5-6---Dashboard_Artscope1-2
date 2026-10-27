@@ -11,6 +11,7 @@ import FilterBar from './components/FilterBar.jsx'
 import ArtworkList from './components/ArtworkList.jsx'
 import ArtworkCategoryChart from './components/charts/ArtworkCategoryChart.jsx'
 import ArtworkCenturyChart from './components/charts/ArtworkCenturyChart.jsx'
+import CollectionInsights from './components/CollectionInsights.jsx'
 
 // Normalize artwork categories
 function normalizeCategory(category) {
@@ -265,6 +266,12 @@ function App() {
           />
         </div>
        
+        {/* Project 6 - Collection insights */}
+        {!loading && !error && (
+          <CollectionInsights artworks={artworks} />
+        )}
+
+
         {/* Project 6 - Interactive data visualizations */}
         <section
           className="analytics-section"
