@@ -31,6 +31,10 @@ function App() {
   // Artwork data
   const [artworks, setArtworks] = useState([])
 
+  // Tracks which data visualization is selected
+  const [activeChart, setActiveChart] = useState('category')
+
+
   // Search and filter state
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
@@ -260,18 +264,70 @@ function App() {
             color="green"
           />
         </div>
+       
+        {/* Project 6 - Interactive data visualizations */}
+        <section
+          className="analytics-section"
+          aria-labelledby="analytics-title"
+        >
+          <div className="analytics-header">
+            <div>
+              <h2 id="analytics-title">Explore ArtScope Data</h2>
+              <p>
+                Switch between visualizations to discover
+                interesting patterns in the collection.
+              </p>
+            </div>
 
-        {/* Project 6 - Data visualizations */}
-        {!loading && !error && (
-          <section
-            className="charts-section"
-            aria-label="Artwork data visualizations"
-          >
-            <ArtworkCategoryChart artworks={artworks} />
+            <div
+              className="chart-toggle"
+              role="group"
+              aria-label="Choose data visualization"
+            >
+              <button
+                type="button"
+                className={
+                  activeChart === 'category'
+                    ? 'chart-toggle-button active'
+                    : 'chart-toggle-button'
+                }
+                onClick={() => setActiveChart('category')}
+                aria-pressed={activeChart === 'category'}
+              >
+                By Category
+              </button>
 
-            <ArtworkCenturyChart artworks={artworks} />
-          </section>
-        )}
+              <button
+                type="button"
+                className={
+                  activeChart === 'century'
+                    ? 'chart-toggle-button active'
+                    : 'chart-toggle-button'
+                }
+                onClick={() => setActiveChart('century')}
+                aria-pressed={activeChart === 'century'}
+              >
+                By Century
+              </button>
+            </div>
+          </div>
+
+          {loading ? (
+            <p className="chart-empty">Loading chart data...</p>
+          ) : error ? (
+            <p className="chart-empty">
+              Charts will appear when artwork data is available.
+            </p>
+          ) : (
+            <div className="charts-section">
+              {activeChart === 'category' ? (
+                <ArtworkCategoryChart artworks={artworks} />
+              ) : (
+                <ArtworkCenturyChart artworks={artworks} />
+              )}
+            </div>
+          )}
+        </section>
 
         {/* Search and filter controls */}
         <div className="controls-container">
