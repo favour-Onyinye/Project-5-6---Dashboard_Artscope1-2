@@ -117,3 +117,4 @@ function ArtworkCenturyChart({ artworks }) {
 }
 
 export default ArtworkCenturyChart
+
