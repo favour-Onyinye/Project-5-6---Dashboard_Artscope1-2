@@ -165,18 +165,58 @@ function ArtworkDetail() {
                 </div>
               </div>
 
-              {artwork.description && (
-                <section className="detail-description">
-                  <h3>About This Artwork</h3>
-                  <div>
-                    {artwork.description.replace(/<[^>]*>/g, '')}
-                  </div>
-                </section>
-              )}
+              
+              <section className="detail-description">
+                <h3>About This Artwork</h3>
 
-              <p className="detail-source">
-                Collection: Art Institute of Chicago
-              </p>
+                {artwork.description ? (
+                  <p>
+                    {artwork.description
+                      .replace(/<[^>]*>/g, ' ')
+                      .replace(/\s+/g, ' ')
+                      .trim()}
+                  </p>
+                ) : (
+                  <p>
+                    A detailed description is not available
+                    for this artwork in the museum database.
+                  </p>
+                )}
+              </section>
+
+
+              <div>
+                <h3>Artist Nationality</h3>
+                <p>
+                  {artwork.artist_nationality || 'Not available'}
+                </p>
+              </div>
+
+              <div>
+                <h3>Artwork Status</h3>
+                <p>
+                  {artwork.is_on_view
+                    ? 'Currently on view'
+                    : 'Not listed as on view'}
+                </p>
+              </div>
+
+              
+              <div className="detail-source-section">
+                <p className="detail-source">
+                  Collection: Art Institute of Chicago
+                </p>
+
+                <a
+                  href={`https://www.artic.edu/artworks/${artwork.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="museum-link"
+                >
+                  View Artwork at the Museum ↗
+                </a>
+              </div>
+
             </div>
           </article>
         )}
