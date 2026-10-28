@@ -2,22 +2,24 @@ import { useState } from 'react'
 import { Link } from 'react-router';
 // Displays an artwork image or a fallback
 
+
 function ArtworkImage({
+  localImageUrl,
   imageUrl,
   fallbackImage,
   title
 }) {
-  const [imageError, setImageError] = useState(false)
+  const [sourceIndex, setSourceIndex] = useState(0)
 
-  // Use the full image if it has not failed.
-  // Otherwise, try the museum's thumbnail preview.
-  const displayUrl =
-    imageUrl && !imageError
-      ? imageUrl
-      : fallbackImage
+  const sources = [
+    localImageUrl,
+    imageUrl,
+    fallbackImage
+  ].filter(Boolean)
 
-  // If neither image is available, display the placeholder.
-  if (!displayUrl) {
+  const currentSource = sources[sourceIndex]
+
+  if (!currentSource) {
     return (
       <div
         className="no-image"
@@ -32,11 +34,13 @@ function ArtworkImage({
 
   return (
     <img
-      src={displayUrl}
+      src={currentSource}
       alt={title}
       className="artwork-image"
       loading="lazy"
-      onError={() => setImageError(true)}
+      onError={() => {
+        setSourceIndex((previous) => previous + 1)
+      }}
     />
   )
 }
@@ -106,12 +110,15 @@ function ArtworkList({
                   to={`/artwork/${artwork.id}`}
                   aria-label={`View details for ${artwork.title || 'Untitled artwork'}`}
                 >
-                  <ArtworkImage
-                    key={`${artwork.id}-${artwork.imageUrl}`}
-                    imageUrl={artwork.imageUrl}
-                    fallbackImage={artwork.fallbackImage}
-                    title={artwork.title || 'Untitled artwork'}
-                  />
+                  
+                <ArtworkImage
+                  key={`${artwork.id}-${artwork.imageUrl}`}
+                  localImageUrl={artwork.localImageUrl}
+                  imageUrl={artwork.imageUrl}
+                  fallbackImage={artwork.fallbackImage}
+                  title={artwork.title || 'Untitled artwork'}
+                />
+
                 </Link>
               </div>
 

@@ -16,35 +16,27 @@ import ArtworkCenturyChart from './components/charts/ArtworkCenturyChart.jsx'
 
 // Normalize artwork categories
 function normalizeCategory(category) {
-  if (typeof category !== 'string') {
-    return ''
-  }
+  if (typeof category !== 'string') return ''
 
   const normalized = category.trim().toLowerCase()
 
-  if (!normalized || normalized === 'unknown') {
-    return ''
-  }
+  if (!normalized || normalized === 'unknown') return ''
 
   return normalized
 }
 
 function App() {
-  // Artwork data
   const [artworks, setArtworks] = useState([])
-
-  // Chart toggle state
   const [activeChart, setActiveChart] = useState('category')
 
-  // Search and filter state
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
 
-  // API state
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [dataSource, setDataSource] = useState(null)
 
-  // Fetch artworks when the application loads
+  // Fetch live artwork data, or use the local snapshot
   useEffect(() => {
     const controller = new AbortController()
 
@@ -54,8 +46,8 @@ function App() {
         setError(null)
 
         let data
+        let source = 'live'
 
-        // First attempt: live museum API
         try {
           const response = await fetch(ARTWORK_API_URL, {
             signal: controller.signal
@@ -68,73 +60,59 @@ function App() {
           }
 
           data = await response.json()
+
+          if (!Array.isArray(data.data)) {
+            throw new Error('Invalid live artwork response')
+          }
         } catch (apiError) {
           if (controller.signal.aborted) return
 
           console.warn(
-            'Museum API unavailable. Using cached data.',
+            'Live museum API unavailable; loading cached artworks.',
             apiError
           )
 
-          // Second attempt: local fallback data
           const fallbackResponse = await fetch(
             '/artworks-fallback.json',
             { signal: controller.signal }
           )
 
-        if (!fallbackResponse.ok) {
-          throw new Error(
-            'Museum API and fallback data are unavailable',
-            { cause: apiError }
-          )
-        }
+          if (!fallbackResponse.ok) {
+            throw new Error(
+              'Failed to load local artwork snapshot',
+              { cause: apiError }
+            )
+          }
+
           data = await fallbackResponse.json()
+          source = 'snapshot'
         }
 
-        // Validate the dataset
         if (!Array.isArray(data.data)) {
           throw new Error('Invalid artwork data received')
         }
 
-        console.log('Total records:', data.data.length)
-
-        console.log(
-          'Public-domain artworks:',
-          data.data.filter(
-            (artwork) => artwork.is_public_domain === true
-          ).length
-        )
-
-        console.log(
-          'Artworks with image IDs:',
-          data.data.filter(
-            (artwork) => Boolean(artwork.image_id)
-          ).length
-        )
-
-        // Use the API image server when available
         const iiifBaseUrl =
           data.config?.iiif_url ||
           'https://www.artic.edu/iiif/2'
 
-        // Keep public-domain artworks, including those
-        // without image IDs
+        // Only include verified public-domain artworks
         const publicDomainArtworks = data.data.filter(
           (artwork) => artwork.is_public_domain === true
         )
 
         const selectedArtworks = publicDomainArtworks.slice(0, 20)
 
-        console.log(
-          'Public-domain artworks selected:',
-          selectedArtworks.length
-        )
-
-        // Format artwork data for dashboard components
         const formattedArtworks = selectedArtworks.map((artwork) => {
-          const imageUrl = artwork.image_id
-            ? `${iiifBaseUrl}/${artwork.image_id}/full/843,/0/default.jpg`
-            : null
+          
+        
+        const imageUrl = artwork.image_id
+          ? `${iiifBaseUrl}/${artwork.image_id}/full/843,/0/default.jpg`
+          : null
+
+        const localImageUrl = artwork.image_id
+          ? `/artwork-images/${artwork.id}.jpg`
+          : null
 
           return {
             id: artwork.id,
@@ -143,14 +121,20 @@ function App() {
             category: artwork.artwork_type_title || 'Unknown',
             date: artwork.date_display || 'Unknown Date',
             imageUrl,
+            localImageUrl,
             fallbackImage: artwork.thumbnail?.lqip || null
           }
         })
 
-        console.log('Artworks loaded:', formattedArtworks.length)
-
         if (!controller.signal.aborted) {
           setArtworks(formattedArtworks)
+          setDataSource(source)
+          console.log(
+            'Artworks loaded:',
+            formattedArtworks.length,
+            'Source:',
+            source
+          )
         }
       } catch (err) {
         if (!controller.signal.aborted && err.name !== 'AbortError') {
@@ -166,12 +150,10 @@ function App() {
 
     fetchArtworks()
 
-    return () => {
-      controller.abort()
-    }
+    return () => controller.abort()
   }, [])
 
-  // Get unique artwork categories
+  // Categories
   const categories = [
     ...new Set(
       artworks
@@ -184,7 +166,6 @@ function App() {
     )
     .sort((a, b) => a.localeCompare(b))
 
-  // Count artworks in each category
   const categoryCounts = {}
 
   artworks.forEach((artwork) => {
@@ -199,7 +180,7 @@ function App() {
       (categoryCounts[formattedCategory] ?? 0) + 1
   })
 
-  // Summary statistics
+  // Statistics
   const totalArtworks = artworks.length
 
   const uniqueArtists = new Set(
@@ -215,41 +196,31 @@ function App() {
 
   const totalCategories = categories.length
 
-  // Search artworks by title
+  // Search and category filters
   const normalizedSearch = searchQuery.trim().toLowerCase()
 
-  // Apply search and category filtering
   const filteredArtworks = artworks.filter((artwork) => {
-    const artworkTitle =
+    const title =
       typeof artwork.title === 'string'
         ? artwork.title.toLowerCase()
         : ''
 
-    const matchesSearch =
-      artworkTitle.includes(normalizedSearch)
-
-    const normalizedSelectedCategory =
-      normalizeCategory(selectedCategory)
+    const matchesSearch = title.includes(normalizedSearch)
 
     const matchesCategory =
       selectedCategory === 'All' ||
-      (
-        normalizedSelectedCategory !== '' &&
-        normalizeCategory(artwork.category) ===
-          normalizedSelectedCategory
-      )
+      normalizeCategory(artwork.category) ===
+        normalizeCategory(selectedCategory)
 
     return matchesSearch && matchesCategory
   })
 
   const matchingArtworks = filteredArtworks.length
 
-  // Active filter indicators
   const hasSearchQuery = searchQuery.trim() !== ''
   const hasCategoryFilter = selectedCategory !== 'All'
   const hasActiveFilters = hasSearchQuery || hasCategoryFilter
 
-  // Reset search and category filters
   const resetFilters = () => {
     setSearchQuery('')
     setSelectedCategory('All')
@@ -262,15 +233,20 @@ function App() {
       <main className="dashboard">
         <div className="dashboard-intro" id="about">
           <h2>Art Collection Dashboard</h2>
-
           <p>
             Discover artworks, explore artists,
             and uncover interesting insights
             from museum collections.
           </p>
+
+          {dataSource === 'snapshot' && (
+            <p className="data-source-notice">
+              Displaying a cached museum collection snapshot.
+            </p>
+          )}
         </div>
 
-        {/* Statistics */}
+        {/* Summary statistics */}
         <div className="stats-container">
           <StatCard
             title="Total Artworks"
@@ -302,7 +278,7 @@ function App() {
           <CollectionInsights artworks={artworks} />
         )}
 
-        {/* Interactive data visualizations */}
+        {/* Interactive charts */}
         <section
           className="analytics-section"
           aria-labelledby="analytics-title"
@@ -311,8 +287,8 @@ function App() {
             <div>
               <h2 id="analytics-title">Explore ArtScope Data</h2>
               <p>
-                Switch between visualizations to discover
-                interesting patterns in the collection.
+                Switch between visualizations to explore
+                patterns in the artwork collection.
               </p>
             </div>
 
@@ -350,9 +326,7 @@ function App() {
           </div>
 
           {loading ? (
-            <p className="chart-empty">
-              Loading chart data...
-            </p>
+            <p className="chart-empty">Loading chart data...</p>
           ) : error ? (
             <p className="chart-empty">
               Charts will appear when artwork data is available.
@@ -368,7 +342,7 @@ function App() {
           )}
         </section>
 
-        {/* Search and filter controls */}
+        {/* Search and filters */}
         <div className="controls-container">
           <SearchBar
             searchQuery={searchQuery}
@@ -421,21 +395,19 @@ function App() {
           </p>
         )}
 
-        {/* Loading state */}
         {loading && (
           <p className="status-message" role="status">
             Loading artworks...
           </p>
         )}
 
-        {/* Error state */}
         {error && (
           <p className="error-message" role="alert">
             {error}
           </p>
         )}
 
-        {/* Artwork list */}
+        {/* Clickable artwork list */}
         <div id="artworks">
           {!loading && !error && (
             <ArtworkList
@@ -451,3 +423,4 @@ function App() {
 }
 
 export default App
+

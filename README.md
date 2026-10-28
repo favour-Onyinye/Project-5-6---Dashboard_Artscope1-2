@@ -3,7 +3,62 @@
 
 # ArtScope 🎨
 
-## Art Collection Data Dashboard
+# ArtScope — Art Collection Dashboard 2
+
+ArtScope is an interactive museum art dashboard developed for CodePath Web102 Project 6: Data Dashboard Part 2. It allows users to discover artworks, explore collection statistics, analyze artistic trends, and view detailed information about individual pieces.
+
+## Features
+
+- **Artwork collection:** Browse 20 verified public-domain artworks from the Art Institute of Chicago.
+- **Search:** Find artworks by title.
+- **Category filtering:** Explore artworks by classification.
+- **Dashboard statistics:** View total artworks, unique artists, and artwork categories.
+- **Collection insights:** Discover the most common categories, represented centuries, and artist diversity.
+- **Interactive data visualizations:** Switch between artwork category and century charts.
+- **Artwork details:** Select an artwork to view its artist, date, medium, dimensions, and additional museum information.
+- **Navigation:** Move between the main dashboard and individual artwork pages using React Router.
+- **Local data fallback:** Continue exploring the collection when the live museum API is unavailable.
+
+## Technologies Used
+
+- React
+- JavaScript
+- Vite
+- React Router
+- Recharts
+- CSS
+- Art Institute of Chicago museum dataset
+
+## How to Run Locally
+
+1. Clone the GitHub repository.
+2. Open the project directory.
+3. Install dependencies using `npm install`.
+4. Start the application using `npm run dev`.
+5. Open the localhost URL displayed in the terminal.
+
+## Data Source and Images
+
+Artwork information is sourced from the Art Institute of Chicago. The application uses a locally cached dataset when the museum API is unavailable.
+
+Images for the selected public-domain artworks are stored locally to improve reliability and loading quality.
+
+Artwork information and imagery are credited to the Art Institute of Chicago. Rights should be checked for any additional artworks.
+
+## Walkthrough
+
+Add your recorded GIF or video URL here.
+
+## Project Information
+
+**Course:** CodePath WEB102
+
+**Project:** Unit 6 — Data Dashboard Part 2
+
+**GitHub Repository:** Add your repository URL here.
+
+
+## Art Collection Data Dashboard 1
 
 ArtScope is an interactive React data dashboard that allows users to
 explore artwork collections from the Art Institute of Chicago.
@@ -147,6 +202,7 @@ API: https://api.artic.edu/docs/
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
@@ -159,3 +215,4 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
