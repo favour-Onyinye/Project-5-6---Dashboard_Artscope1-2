@@ -47,7 +47,7 @@ Artwork information and imagery are credited to the Art Institute of Chicago. Ri
 
 ## Walkthrough
 
-Add your recorded GIF or video URL here.
+![ArtScope Walkthrough](public/Artscope2.gif)
 
 ## Project Information
 
