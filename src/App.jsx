@@ -9,9 +9,10 @@ import StatCard from './components/StatCard.jsx'
 import SearchBar from './components/SearchBar.jsx'
 import FilterBar from './components/FilterBar.jsx'
 import ArtworkList from './components/ArtworkList.jsx'
+import CollectionInsights from './components/CollectionInsights.jsx'
+
 import ArtworkCategoryChart from './components/charts/ArtworkCategoryChart.jsx'
 import ArtworkCenturyChart from './components/charts/ArtworkCenturyChart.jsx'
-import CollectionInsights from './components/CollectionInsights.jsx'
 
 // Normalize artwork categories
 function normalizeCategory(category) {
@@ -32,9 +33,8 @@ function App() {
   // Artwork data
   const [artworks, setArtworks] = useState([])
 
-  // Tracks which data visualization is selected
+  // Chart toggle state
   const [activeChart, setActiveChart] = useState('category')
-
 
   // Search and filter state
   const [searchQuery, setSearchQuery] = useState('')
@@ -53,48 +53,88 @@ function App() {
         setLoading(true)
         setError(null)
 
-        const response = await fetch(ARTWORK_API_URL, {
-          signal: controller.signal
-        })
+        let data
 
-        if (!response.ok) {
+        // First attempt: live museum API
+        try {
+          const response = await fetch(ARTWORK_API_URL, {
+            signal: controller.signal
+          })
+
+          if (!response.ok) {
+            throw new Error(
+              `Museum API returned status ${response.status}`
+            )
+          }
+
+          data = await response.json()
+        } catch (apiError) {
+          if (controller.signal.aborted) return
+
+          console.warn(
+            'Museum API unavailable. Using cached data.',
+            apiError
+          )
+
+          // Second attempt: local fallback data
+          const fallbackResponse = await fetch(
+            '/artworks-fallback.json',
+            { signal: controller.signal }
+          )
+
+        if (!fallbackResponse.ok) {
           throw new Error(
-            `Artwork API returned status ${response.status}`
+            'Museum API and fallback data are unavailable',
+            { cause: apiError }
           )
         }
+          data = await fallbackResponse.json()
+        }
 
-        const data = await response.json()
-
+        // Validate the dataset
         if (!Array.isArray(data.data)) {
           throw new Error('Invalid artwork data received')
         }
 
-        // Declare iiifBaseUrl only once
+        console.log('Total records:', data.data.length)
+
+        console.log(
+          'Public-domain artworks:',
+          data.data.filter(
+            (artwork) => artwork.is_public_domain === true
+          ).length
+        )
+
+        console.log(
+          'Artworks with image IDs:',
+          data.data.filter(
+            (artwork) => Boolean(artwork.image_id)
+          ).length
+        )
+
+        // Use the API image server when available
         const iiifBaseUrl =
           data.config?.iiif_url ||
           'https://www.artic.edu/iiif/2'
 
-        // Find public-domain artworks with image IDs
-        const artworksWithImages = data.data.filter((artwork) => {
-          return artwork.is_public_domain === true &&
-            typeof artwork.image_id === 'string' &&
-            artwork.image_id.trim() !== ''
-        })
+        // Keep public-domain artworks, including those
+        // without image IDs
+        const publicDomainArtworks = data.data.filter(
+          (artwork) => artwork.is_public_domain === true
+        )
 
-        // Use up to 20 artworks with available image IDs
-        const selectedArtworks = artworksWithImages.slice(0, 20)
+        const selectedArtworks = publicDomainArtworks.slice(0, 20)
 
-        // Build the artwork records
-        
+        console.log(
+          'Public-domain artworks selected:',
+          selectedArtworks.length
+        )
+
+        // Format artwork data for dashboard components
         const formattedArtworks = selectedArtworks.map((artwork) => {
-          // Use the museum's recommended, commonly cached image size
           const imageUrl = artwork.image_id
             ? `${iiifBaseUrl}/${artwork.image_id}/full/843,/0/default.jpg`
             : null
-
-          // Low-resolution preview from the API
-          const fallbackImage =
-            artwork.thumbnail?.lqip || null
 
           return {
             id: artwork.id,
@@ -103,16 +143,11 @@ function App() {
             category: artwork.artwork_type_title || 'Unknown',
             date: artwork.date_display || 'Unknown Date',
             imageUrl,
-            fallbackImage
+            fallbackImage: artwork.thumbnail?.lqip || null
           }
         })
 
-        // Temporary debugging information
-        console.log('API artworks returned:', data.data.length)
-        console.log('Artworks with image IDs:', artworksWithImages.length)
-        console.log('Selected artworks:', selectedArtworks.length)
-        console.log('IIIF base URL:', iiifBaseUrl)
-        console.log('First image URL:', formattedArtworks[0]?.imageUrl)
+        console.log('Artworks loaded:', formattedArtworks.length)
 
         if (!controller.signal.aborted) {
           setArtworks(formattedArtworks)
@@ -120,7 +155,7 @@ function App() {
       } catch (err) {
         if (!controller.signal.aborted && err.name !== 'AbortError') {
           console.error('Error fetching artworks:', err)
-          setError('Unable to load artworks. Please try again.')
+          setError(`Unable to load artworks: ${err.message}`)
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -155,9 +190,7 @@ function App() {
   artworks.forEach((artwork) => {
     const category = normalizeCategory(artwork.category)
 
-    if (!category) {
-      return
-    }
+    if (!category) return
 
     const formattedCategory =
       category.charAt(0).toUpperCase() + category.slice(1)
@@ -185,7 +218,7 @@ function App() {
   // Search artworks by title
   const normalizedSearch = searchQuery.trim().toLowerCase()
 
-  // Apply both search and category filtering
+  // Apply search and category filtering
   const filteredArtworks = artworks.filter((artwork) => {
     const artworkTitle =
       typeof artwork.title === 'string'
@@ -209,7 +242,6 @@ function App() {
     return matchesSearch && matchesCategory
   })
 
-  // Matching results
   const matchingArtworks = filteredArtworks.length
 
   // Active filter indicators
@@ -217,7 +249,7 @@ function App() {
   const hasCategoryFilter = selectedCategory !== 'All'
   const hasActiveFilters = hasSearchQuery || hasCategoryFilter
 
-  // Reset both filters
+  // Reset search and category filters
   const resetFilters = () => {
     setSearchQuery('')
     setSelectedCategory('All')
@@ -228,7 +260,6 @@ function App() {
       <Header />
 
       <main className="dashboard">
-
         <div className="dashboard-intro" id="about">
           <h2>Art Collection Dashboard</h2>
 
@@ -265,14 +296,13 @@ function App() {
             color="green"
           />
         </div>
-       
-        {/* Project 6 - Collection insights */}
+
+        {/* Collection insights */}
         {!loading && !error && (
           <CollectionInsights artworks={artworks} />
         )}
 
-
-        {/* Project 6 - Interactive data visualizations */}
+        {/* Interactive data visualizations */}
         <section
           className="analytics-section"
           aria-labelledby="analytics-title"
@@ -320,7 +350,9 @@ function App() {
           </div>
 
           {loading ? (
-            <p className="chart-empty">Loading chart data...</p>
+            <p className="chart-empty">
+              Loading chart data...
+            </p>
           ) : error ? (
             <p className="chart-empty">
               Charts will appear when artwork data is available.
@@ -359,7 +391,7 @@ function App() {
           </button>
         </div>
 
-        {/* Show active filters */}
+        {/* Active filters */}
         {!loading && !error && hasActiveFilters && (
           <div className="active-filters">
             <span className="active-filters-label">
@@ -413,7 +445,6 @@ function App() {
             />
           )}
         </div>
-
       </main>
     </div>
   )
